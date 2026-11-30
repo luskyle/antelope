@@ -2,6 +2,14 @@
 
 ## 安装
 
+发布到 PyPI 后，推荐在虚拟环境中安装：
+
+```bash
+python3 -m pip install antelope-build
+```
+
+发行包名为 `antelope-build`，Python 包名仍为 `antelope`，命令仍为 `antel`。也可以克隆本仓库后从源码安装：
+
 ```bash
 python3 antelope_install.py
 ```

@@ -3,8 +3,8 @@ from setuptools import setup, find_packages
 with open('README.md', encoding='utf-8') as readme:
     long_description = readme.read()
 
-setup(name='antelope',
-    version='1.4',
+setup(name='antelope-build',
+    version='1.5',
       author='zhanhui.lu',
       author_email='luzhanhui@boe.com.cn',
       description='小巧敏捷的编译链接工具。专注于编译各类 c/c++ 项目，以生成静态库、共享库、可执行程序。',

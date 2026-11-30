@@ -26,22 +26,45 @@ python3 -m pytest
 ## 打包
 
 ```bash
-python3 -m pip install build
+python3 -m pip install build twine
 python3 -m build
+python3 -m twine check --strict dist/*
 ```
 
-产出 `dist/antelope-<版本>-py3-none-any.whl` 与 `dist/antelope-<版本>.tar.gz`。
+产出 `dist/antelope_build-<版本>-py3-none-any.whl` 与 `dist/antelope_build-<版本>.tar.gz`。PyPI 发行包名为 `antelope-build`，因为 `antelope` 已被其他项目占用；Python 包名和 `antel` 命令不变。
 
 ## 发布
 
+### 首次发布准备
+
+使用 PyPI Trusted Publishing，工作流不需要 API Token 或 GitHub Secret：
+
+1. 在 GitHub 仓库 Settings → Environments 中创建 `pypi` 环境，建议配置审批人，并仅允许 `v*` tag 部署。
+2. 登录 [PyPI](https://pypi.org/)，在[发布管理页面](https://pypi.org/manage/account/publishing/)添加 GitHub **pending publisher**：
+
+    | 字段 | 值 |
+    | ---- | -- |
+    | PyPI project name | `antelope-build` |
+    | Owner | `luskyle` |
+    | Repository name | `antelope` |
+    | Workflow name | `release.yml` |
+    | Environment name | `pypi` |
+
+    如果项目已在自己的 PyPI 账号下创建，则到项目 Manage → Publishing 添加相同配置的 Trusted Publisher。Pending publisher 不会预留包名；首次成功发布时才会创建项目。
+
+### 发版步骤
+
 1. 修改 `setup.py` 中的 `version`
-2. 提交、打 tag 并推送：
+2. 提交并推送修改，再打与版本一致的新 tag 并推送（示例以 `version='1.5'` 为准，已有的 `v1.4` 不要重用）：
 
     ```bash
-    git tag v1.0 && git push origin v1.0
+    git tag v1.5 && git push origin v1.5
     ```
 
-3. `Release` 工作流会校验 tag 与 `setup.py` 的版本是否一致（`v1.0` 只能对应 `version='1.0'`，不一致直接失败），然后构建 sdist 与 wheel，创建同名 GitHub Release 并把两个包作为附件
+3. `Release` 工作流会校验 tag 与 `setup.py` 的版本是否一致，构建 sdist 与 wheel 并执行 `twine check --strict`，创建同名 GitHub Release 并把两个包作为附件；独立的 `pypi` 作业下载同一份产物，使用 OIDC 发布到正式的 **pypi.org**（不是 TestPyPI）。
+4. 如配置了环境审批，批准 `pypi` 部署后继续发布。成功后可执行 `python3 -m pip install antelope-build`。
+
+PyPI 不允许重复上传同名同版本的文件；后续发版必须递增版本并创建新 tag。Trusted Publisher 尚未配置、审批未通过或上传失败时，不会完成 PyPI 发布；此前创建的 GitHub Release 可能仍然存在，请检查 `pypi` 作业结果。
 
 ## 工作流
 
@@ -49,7 +72,7 @@ python3 -m build
 | ------------ | --------------------------------- | ----------------------------------------------------------------------- |
 | `ci.yml`     | push main、PR                     | 在 Python 3.9 / 3.11 / 3.13 上跑测试与打包校验，并执行一次真实编译链接冒烟 |
 | `pages.yml`  | `docs/**`、`mkdocs.yml` 变更、手动触发 | 用 Zensical 构建本站并部署到 GitHub Pages                               |
-| `release.yml` | 推送 `v*` tag                    | 校验版本一致性、构建 sdist 与 wheel、创建 Release                       |
+| `release.yml` | 推送 `v*` tag                    | 校验版本与包元数据、构建 sdist 与 wheel、创建 Release、Trusted Publishing 发布到 PyPI |
 
 ## 文档站
 

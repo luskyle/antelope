@@ -39,9 +39,19 @@
 
 ## Install
 
+Once published to PyPI, install in a virtual environment:
+
+```bash
+python3 -m pip install antelope-build
+```
+
+The PyPI distribution is named `antelope-build` (`antelope` is taken by another project); the Python package remains `antelope` and the command remains `antel`. Alternatively, install from this repository:
+
 ```bash
 python3 antelope_install.py
 ```
+
+See [Development and Release](docs/en/development.md#releasing) for publishing setup and first-release preparation.
 
 ## Quick start
 
